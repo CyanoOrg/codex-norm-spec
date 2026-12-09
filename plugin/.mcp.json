@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "norm_write": {
+      "command": "python3",
+      "args": ["-E", "-B", "server/mcp_server.py"],
+      "cwd": ".",
+      "env_vars": ["CODEX_NORM_WORKSPACE"]
+    }
+  }
+}

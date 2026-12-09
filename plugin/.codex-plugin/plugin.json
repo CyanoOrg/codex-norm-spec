@@ -1,0 +1,12 @@
+{
+  "name": "codex-norm-spec",
+  "version": "0.1.0-alpha.1",
+  "description": "Deliver applicable .norm rules before a guarded write in Codex.",
+  "author": {"name": "CyanoOrg"},
+  "homepage": "https://github.com/CyanoOrg/codex-norm-spec",
+  "repository": "https://github.com/CyanoOrg/codex-norm-spec",
+  "license": "MIT",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {"displayName": "Norm Spec"}
+}
