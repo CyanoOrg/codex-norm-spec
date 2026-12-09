@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  norm-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Verify upstream and validate conventions
+        shell: bash
+        env:
+          NORM_VERSION: 0.2.0-rc.1
+          NORM_ARCHIVE_SHA256: 009f1ba4e614f59be059160219cb3e9fc2c6b7fdd91de8ce9e29b35d4edd5720
+        run: |
+          archive_stem="norm-spec-$NORM_VERSION-x86_64-unknown-linux-gnu"
+          archive="$archive_stem.tar.gz"
+          runtime="$(mktemp -d)"
+          trap 'rm -rf "$runtime"' EXIT
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$runtime/$archive" \
+            "https://github.com/CyanoOrg/norm-spec/releases/download/v$NORM_VERSION/$archive"
+          printf '%s  %s\n' "$NORM_ARCHIVE_SHA256" "$runtime/$archive" | sha256sum --check
+          tar -xzf "$runtime/$archive" -C "$runtime"
+          norm="$runtime/$archive_stem/bin/norm"
+          "$norm" compatibility | jq -e --arg version "$NORM_VERSION" \
+            '.product.version == $version and (.machineApis | index("norm-spec/collect/v2") != null)'
+          "$norm" validate --all --strict

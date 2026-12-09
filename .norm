@@ -1,0 +1,51 @@
+---
+metadata:
+  layer: root
+  profile: root
+  scope: ./
+  version: "1.0"
+  description: codex-norm-spec repository governance
+
+template:
+  required_files: [AGENTS.md, README.md, README.zh-CN.md, LICENSE, CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, CHANGELOG.md, ROADMAP.md]
+  required_directories: [.github/, docs/]
+  naming_convention:
+    - "Use kebab-case for planning filenames and topic branches"
+  readme_language_sync:
+    - "Update README.md and README.zh-CN.md in the same change"
+  single_source_of_truth:
+    - source: docs/ARCHITECTURE.md
+      for: adapter and upstream responsibilities
+    - source: docs/decisions.md
+      for: accepted decisions
+    - source: docs/planning/status.md
+      for: current evidence and development state
+
+agent_rules:
+  update_order:
+    - "Record protocol or enforcement decisions before implementation"
+    - "Verify context delivery at the provider request boundary"
+    - "Verify guarded writes against the resulting filesystem state"
+  reference_policy:
+    target_must_exist: true
+    allow_external: false
+    require_description: true
+
+strong_references:
+  - type: source
+    target: /docs/ARCHITECTURE.md
+    sync: auto_pull
+    validation: strict
+    description: Defines the scope of the Codex adapter and its write boundary
+---
+
+# Repository conventions
+
+The adapter delegates .norm parsing, inheritance, and validation to
+norm-spec. It owns Codex packaging, delivery, and the guarded write
+lifecycle. State any guarantee at the tool and request boundary measured
+by the test.
+
+Keep main linear and require signed commits. Maintainers promote the
+exact reviewed, green commit from a local checkout. Keep release tags
+immutable.
